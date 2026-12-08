@@ -70,8 +70,8 @@ impl From<ParseSizeError> for std::io::Error {
 
 /// Parse a human readable size like `2M` into a corresponding number of bytes.
 ///
-/// Supported size suffixes are `K` (for kilobyte), `M` (for megabyte) and `G`
-/// (for gigabyte). If a size suffix is missing, then the size is interpreted
+/// Supported size suffixes are `K` (for kilobyte), `M` (for megabyte), `G`
+/// (for gigabyte) and `T` (for terabyte), in either case. If a size suffix is missing, then the size is interpreted
 /// as bytes. If the size is too big to fit into a `u64`, then this returns an
 /// error.
 ///
@@ -91,9 +91,10 @@ pub fn parse_human_readable_size(size: &str) -> Result<u64, ParseSizeError> {
         return Ok(value);
     }
     let bytes = match suffix {
-        "K" => value.checked_mul(1 << 10),
-        "M" => value.checked_mul(1 << 20),
-        "G" => value.checked_mul(1 << 30),
+        "K" | "k" => value.checked_mul(1 << 10),
+        "M" | "m" => value.checked_mul(1 << 20),
+        "G" | "g" => value.checked_mul(1 << 30),
+        "T" | "t" => Some(value << 40),
         _ => return Err(ParseSizeError::format(size)),
     };
     bytes.ok_or_else(|| ParseSizeError::overflow(size))
@@ -128,6 +129,20 @@ mod tests {
     }
 
     #[test]
+    fn suffix_t() {
+        let x = parse_human_readable_size("2T").unwrap();
+        assert_eq!(2 * (1 << 40), x);
+    }
+
+    #[test]
+    fn suffix_lowercase() {
+        assert_eq!(parse_human_readable_size("4k").unwrap(), 4 << 10);
+        assert_eq!(parse_human_readable_size("4m").unwrap(), 4 << 20);
+        assert_eq!(parse_human_readable_size("4g").unwrap(), 4 << 30);
+        assert_eq!(parse_human_readable_size("4t").unwrap(), 4 << 40);
+    }
+
+    #[test]
     fn invalid_empty() {
         assert!(parse_human_readable_size("").is_err());
     }
@@ -144,6 +159,6 @@ mod tests {
 
     #[test]
     fn invalid_suffix() {
-        assert!(parse_human_readable_size("123T").is_err());
+        assert!(parse_human_readable_size("123P").is_err());
     }
 }
