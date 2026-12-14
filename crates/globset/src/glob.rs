@@ -1449,6 +1449,8 @@ mod tests {
     matches!(matchrec24, "test/**", "test/one");
     matches!(matchrec25, "test/**", "test/one/two");
     matches!(matchrec26, "some/*/needle.txt", "some/one/needle.txt");
+    matches!(matchrec27, "a/**/b/**/c", "a/x/b/y/z/c");
+    matches!(matchrec28, "**/foo/**", "x/foo/y");
 
     matches!(basename_empty, "**/*", "", SLASHLIT);
     matches!(basename_trailing_separator, "**/*", "foo/", SLASHLIT);
@@ -1577,6 +1579,8 @@ mod tests {
     nmatches!(matchnot28, "a[^0-9]b", "a9b");
     nmatches!(matchnot29, "[^-]", "-");
     nmatches!(matchnot30, "some/*/needle.txt", "some/needle.txt");
+    nmatches!(matchnot31, "test/**", "testing/one");
+    nmatches!(matchnot32, "a/**/b", "a/xb");
     nmatches!(
         matchrec31,
         "some/*/needle.txt",
