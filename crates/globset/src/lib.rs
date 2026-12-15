@@ -1116,7 +1116,7 @@ impl RequiredExtensionStrategyBuilder {
 /// Escape meta-characters within the given glob pattern.
 ///
 /// The escaping works by surrounding meta-characters with brackets. For
-/// example, `*` becomes `[*]`.
+/// example, `*` becomes `[*]` and `?` becomes `[?]`.
 ///
 /// # Example
 ///
